@@ -10,7 +10,7 @@ export default function SuccessPage() {
   const [searchParams] = useSearchParams();
   const { clearCart } = useCart();
 
-  // ✅ Reference can come from router state OR from the URL (?reference=...)
+  
   const reference = location.state?.reference || searchParams.get('reference');
 
   const [status, setStatus] = useState<'loading' | 'success' | 'unverified'>('loading');

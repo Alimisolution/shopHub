@@ -3,41 +3,21 @@ import type { Product, ProductContextType } from "../types";
 import localData from "../data/products.json";
 
 const ProductContext = createContext<ProductContextType | undefined>(undefined);
-const ITEMS_PER_PAGE = 10;
 
 export function ProductProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [currentPage, setCurrentPage] = useState(1);
 
-  // Derive categories locally
   const categories = useMemo(() => {
     const uniqueCats = [...new Set(localData.products.map((p: any) => p.category))];
     return ["all", ...uniqueCats];
   }, []);
 
 
-  // Filter products based on search and category
-  const filteredProducts = useMemo(() => {
-    return localData.products.filter((item: any) => {
-      const matchesSearch = searchQuery
-        ? item.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.title.toLowerCase().includes(searchQuery.toLowerCase())
-        : true;
-      const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
-      return matchesSearch && matchesCategory;
-    });
-  }, [searchQuery, selectedCategory]);
-
-  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
-
-  // Get products for the current page only
-  const products: Product[] = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    const end = start + ITEMS_PER_PAGE;
-    return filteredProducts.slice(start, end).map((item: any) => ({
+  const allProducts: Product[] = useMemo(() => {
+    return localData.products.map((item: any) => ({
       id: item.id,
       title: item.title,
       price: item.price,
@@ -49,36 +29,37 @@ export function ProductProvider({ children }: { children: ReactNode }) {
         count: item.reviews ? item.reviews.length : 0,
       },
     }));
-  }, [filteredProducts, currentPage]);
+  }, []);
 
 
-  // Simulate a tiny loading delay for UX
+
+  const products: Product[] = useMemo(() => {
+    return allProducts.filter((item) => {
+      const query = searchQuery.toLowerCase().trim();
+      
+
+      const matchesSearch = !query || 
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query);
+      
+      const matchesCategory = selectedCategory === "all" || item.category === selectedCategory;
+      
+      return matchesSearch && matchesCategory;
+    });
+  }, [allProducts, searchQuery, selectedCategory]);
   useEffect(() => {
     setLoading(true);
     setError(null);
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2500);
+    const timer = setTimeout(() => setLoading(false), 800);
     return () => clearTimeout(timer);
-  }, [currentPage, searchQuery, selectedCategory]);
-
-  
-  // Reset to page 1 when search or category changes
-  useEffect(() => {
-    setCurrentPage(1);
   }, [searchQuery, selectedCategory]);
-
-  const goToPage = (page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
 
   return (
     <ProductContext.Provider
       value={{
-        products,
+        products,       
+        allProducts,  
         loading,
         error,
         searchQuery,
@@ -86,9 +67,9 @@ export function ProductProvider({ children }: { children: ReactNode }) {
         selectedCategory,
         setSelectedCategory,
         categories,
-        currentPage,
-        totalPages,
-        goToPage,
+        currentPage: 1,
+        totalPages: 1,
+        goToPage: () => {},
       }}
     >
       {children}

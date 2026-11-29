@@ -1,11 +1,24 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useState, useEffect } from "react"; // ✅ Added useEffect
 import type { ReactNode } from "react";
 import type { Product, CartItem, CartContextType } from "../types";
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  //  Initialize from localStorage so it remembers items on page load/nav
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    try {
+      const savedCart = localStorage.getItem("shophub_cart");
+      return savedCart ? JSON.parse(savedCart) : [];
+    } catch (error) {
+      return [];
+    }
+  });
+
+  // Save to localStorage automatically whenever the cart changes
+  useEffect(() => {
+    localStorage.setItem("shophub_cart", JSON.stringify(cart));
+  }, [cart]);
 
   const addToCart = (product: Product) => {
     setCart((prev) => {
@@ -37,7 +50,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     );
   };
 
-  const clearCart = () => setCart([]);
+  // Clear localStorage when the user successfully pays
+  const clearCart = () => {
+    setCart([]);
+    localStorage.removeItem("shophub_cart");
+  };
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = cart.reduce(

@@ -1,8 +1,7 @@
 import { motion } from 'framer-motion';
-import { FileText } from 'lucide-react';
+import { FileText, Calendar } from 'lucide-react';
 import PageTransition from '../components/PageTransition';
-
-
+import Particles from '../components/Particles';
 
 export default function TermsPage() {
   const sections = [
@@ -42,48 +41,83 @@ export default function TermsPage() {
 
   return (
     <PageTransition>
-      <div className="bg-primary text-white py-16">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <FileText className="w-12 h-12 text-accent mx-auto mb-4" />
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold mb-4">Terms & Conditions</h1>
-          <p className="text-white/70">Last updated: November 2026</p>
+      {/* HERO with Particles */}
+      <section className="relative py-16 sm:py-20 overflow-hidden bg-background">
+        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[140px] animate-float" />
+        <Particles quantity={35} color="#060735" linkColor="rgba(6,7,53,0.08)" />
+
+        <div className="relative z-10 max-w-4xl mx-auto px-4 text-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="w-16 h-16 bg-primary/10 border border-primary/30 rounded-full flex items-center justify-center mx-auto mb-6"
+          >
+            <FileText className="w-8 h-8 text-primary" />
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="font-serif text-4xl sm:text-5xl font-bold text-secondary mb-4"
+          >
+            Terms & <span className="text-primary italic">Conditions</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-gray-500 flex items-center justify-center gap-2"
+          >
+            <Calendar className="w-4 h-4 text-primary" />
+            Last updated: November 2026
+          </motion.p>
         </div>
-      </div>
+      </section>
 
-      <div className="max-w-4xl mx-auto px-4 py-16">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl p-8 sm:p-12 shadow-sm border border-border"
-        >
-          <p className="text-text-secondary mb-8 leading-relaxed">
-            Welcome to ShopHub. These Terms and Conditions govern your use of our website and services. 
-            Please read them carefully before making a purchase.
-          </p>
-          
-          <div className="space-y-8">
-            {sections.map((section, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: idx * 0.05 }}
-              >
-                <h2 className="font-serif text-xl font-bold mb-3 text-text-primary">{section.title}</h2>
-                <p className="text-text-secondary leading-relaxed">{section.content}</p>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="mt-12 pt-8 border-t border-border">
-            <p className="text-sm text-text-secondary">
-              If you have any questions about these Terms, please contact us at{' '}
-              <a href="mailto:legal@shophub.com" className="text-accent hover:underline">legal@shophub.com</a>
+      {/* CONTENT Section */}
+      <section className="relative py-16 overflow-hidden bg-background">
+        <div className="relative z-10 max-w-4xl mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-3xl p-8 sm:p-12 border border-gray-200 shadow-lg"
+          >
+            <p className="text-gray-600 mb-10 leading-relaxed text-lg">
+              Welcome to ShopHub. These Terms and Conditions govern your use of our website and services.
+              Please read them carefully before making a purchase.
             </p>
-          </div>
-        </motion.div>
-      </div>
+
+            <div className="space-y-8">
+              {sections.map((section, idx) => (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: idx * 0.05 }}
+                  className="pl-5 border-l-2 border-primary/40 hover:border-primary transition-colors group"
+                >
+                  <h2 className="font-serif text-xl font-bold mb-3 text-secondary group-hover:text-primary transition-colors">
+                    {section.title}
+                  </h2>
+                  <p className="text-gray-600 leading-relaxed">{section.content}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="mt-12 pt-8 border-t border-gray-200">
+              <p className="text-sm text-gray-500">
+                If you have any questions about these Terms, please contact us at{' '}
+                <a href="mailto:legal@shophub.com" className="text-primary hover:underline font-semibold">
+                  legal@shophub.com
+                </a>
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
     </PageTransition>
   );
 }

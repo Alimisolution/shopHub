@@ -1,0 +1,25 @@
+.stroke-text {
+  display: inline-block;
+  position: relative;
+  line-height: 1.1;
+  vertical-align: middle;
+}
+
+.stroke-text__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.stroke-text__stroke,
+.stroke-text__fill {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
+.stroke-text--hover {
+  cursor: pointer;
+}

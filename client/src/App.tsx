@@ -13,6 +13,7 @@ import TermsPage from './pages/TermsPage';
 import PrivacyPage from './pages/PrivacyPage';
 import ContactPage from './pages/ContactPage';
 import { ToastProvider } from './context/ToastContext';
+import ScrollToTop from './components/ScrollToTop';
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
       <CartProvider>
         <ProductProvider>
            <ToastProvider>
+            <ScrollToTop/>
           <div className="min-h-screen bg-background flex flex-col">
             <Navbar />
             <main className="flex-1">

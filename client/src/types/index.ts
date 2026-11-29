@@ -27,6 +27,7 @@ export interface CartContextType {
 
 export interface ProductContextType {
   products: Product[];
+  allProducts: Product[]; 
   loading: boolean;
   error: string | null;
   searchQuery: string;

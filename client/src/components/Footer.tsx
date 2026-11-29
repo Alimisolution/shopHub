@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Mail } from 'lucide-react';
 
-
 const InstagramIcon = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
 );
@@ -18,7 +17,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-primary text-white">
+    <footer className="bg-[#0A0C4A] text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
@@ -49,7 +48,7 @@ export default function Footer() {
 
           {/* Shop */}
           <div>
-            <h3 className="font-semibold mb-4 text-accent">Shop</h3>
+            <h3 className="font-semibold mb-4 !text-white">Shop</h3>
             <ul className="space-y-2 text-sm text-white/60">
               <li><Link to="/" className="hover:text-accent transition-colors">All Products</Link></li>
               <li><Link to="/" className="hover:text-accent transition-colors">New Arrivals</Link></li>
@@ -60,7 +59,7 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h3 className="font-semibold mb-4 text-accent">Company</h3>
+            <h3 className="font-semibold mb-4 !text-white">Company</h3>
             <ul className="space-y-2 text-sm text-white/60">
               <li><Link to="/about" className="hover:text-accent transition-colors">About Us</Link></li>
               <li><Link to="/contact" className="hover:text-accent transition-colors">Contact</Link></li>
@@ -71,7 +70,7 @@ export default function Footer() {
 
           {/* Support */}
           <div>
-            <h3 className="font-semibold mb-4 text-accent">Support</h3>
+            <h3 className="font-semibold mb-4 !text-white">Support</h3>
             <ul className="space-y-2 text-sm text-white/60">
               <li><Link to="/faq" className="hover:text-accent transition-colors">FAQ</Link></li>
               <li><Link to="/shipping" className="hover:text-accent transition-colors">Shipping & Returns</Link></li>

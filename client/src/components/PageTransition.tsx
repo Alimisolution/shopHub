@@ -11,7 +11,7 @@ const pageVariants = {
   exit: { opacity: 0, y: -20 },
 };
 
-// ✅ Apply the Transition type here
+// Apply Transition type
 const pageTransition: Transition = {
   type: 'tween',
   ease: 'anticipate',

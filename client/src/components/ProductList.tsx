@@ -1,123 +1,120 @@
+import { useState, useEffect, useRef } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useProducts } from "../context/ProductContext";
 import ProductCard from "./ProductCard";
-import ProductSkeleton from "./ProductSkeleton"; // ✅ Import Skeleton
-import SlideUp from "./SlideUp";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import MadLoader from "./MadLoader"; 
+import { motion } from "framer-motion";
+import { Search } from "lucide-react";
+
+//   SCROLL ANIMATION COMPONENT
+const AnimatedProduct = ({ product, index }: { product: any, index: number }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setIsVisible(true); },
+      { threshold: 0.1, rootMargin: '50px' }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: 30 }}
+      animate={isVisible ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.4, delay: (index % 10) * 0.05 }}
+    >
+      <ProductCard product={product} index={index} />
+    </motion.div>
+  );
+};
 
 export default function ProductList() {
-  const { loading, error, products, currentPage, totalPages, goToPage } = useProducts();
+  const { loading, error, products, selectedCategory } = useProducts();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const searchQuery = searchParams.get('search') || '';
+  
+  //   BATCH STATE: Starts at 15
+  const [visibleCount, setVisibleCount] = useState(15); 
 
-  // ✅ REPLACED SPINNER WITH SKELETON GRID
-  if (loading) {
-    return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {/* Render 8 skeletons to fill the screen while loading */}
-        {Array.from({ length: 8 }).map((_, index) => (
-          <ProductSkeleton key={index} />
-        ))}
-      </div>
-    );
-  }
+  // Reset batch when filters change
+  useEffect(() => {
+    setVisibleCount(15);
+  }, [selectedCategory, searchQuery]);
 
-  if (error) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-red-500 text-lg">⚠️ {error}</p>
-      </div>
-    );
-  }
+  //   SMART BATCH LOGIC: 15 -> 25 -> 30 (or max available)
+  const loadMore = () => {
+    const remaining = products.length - visibleCount;
+    if (remaining <= 0) return;
+    
+    if (visibleCount === 15) setVisibleCount(25);
+    else if (visibleCount === 25) setVisibleCount(Math.min(30, products.length));
+    else setVisibleCount(products.length);
+  };
 
+  const clearSearch = () => {
+    setSearchParams({});
+    navigate('/', { replace: true });
+  };
+
+  if (loading && visibleCount === 15) return <MadLoader />;
+  if (error) return <div className="text-center py-20 text-red-500">⚠️ {error}</div>;
+
+  //   LOADING STATE
+  if (loading && visibleCount === 15) return <MadLoader />;
+
+  //   NO PRODUCTS FOUND STATE
   if (products.length === 0) {
     return (
-      <div className="text-center py-20">
-        <p className="text-text-secondary text-lg">No products found matching your criteria.</p>
+      <div className="text-center py-16 bg-white rounded-2xl border border-gray-200 shadow-sm max-w-md mx-auto my-8">
+        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <Search className="w-8 h-8 text-gray-400" />
+        </div>
+        <h3 className="text-xl font-bold text-secondary mb-2">No products found</h3>
+        <p className="text-gray-500 mb-6 px-4">
+          {searchQuery 
+            ? `We couldn't find any products matching "${searchQuery}". Try a different keyword.` 
+            : 'No products available in this category.'}
+        </p>
+        <button 
+          onClick={clearSearch} 
+          className="px-6 py-2.5 bg-[#060735] text-white text-sm font-bold rounded-full hover:bg-[#060735]/90 transition-colors shadow-md"
+        >
+          Clear Search & Show All
+        </button>
       </div>
     );
   }
-
-  const getPageNumbers = () => {
-    const pages: (number | "...")[] = [];
-    if (totalPages <= 7) {
-      for (let i = 1; i <= totalPages; i++) pages.push(i);
-    } else {
-      pages.push(1);
-      if (currentPage > 3) pages.push("...");
-      const start = Math.max(2, currentPage - 1);
-      const end = Math.min(totalPages - 1, currentPage + 1);
-      for (let i = start; i <= end; i++) pages.push(i);
-      if (currentPage < totalPages - 2) pages.push("...");
-      pages.push(totalPages);
-    }
-    return pages;
-  };
 
   return (
     <>
-      {/* Product Grid with Staggered Animations */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {products.map((product, index) => (
-          <SlideUp key={product.id} delay={index * 0.05}>
-            <ProductCard product={product} />
-          </SlideUp>
+      {/*   EXACT COUNTER */}
+      <div className="mb-4 text-sm text-text-muted font-medium">
+        Showing {Math.min(visibleCount, products.length)} of {products.length} products
+      </div>
+
+      {/*   GRID WITH SCROLL REVEAL */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+        {products.slice(0, visibleCount).map((product, index) => (
+          <AnimatedProduct key={product.id} product={product} index={index} />
         ))}
       </div>
 
-      {/* Pagination Controls */}
-      {totalPages > 1 && (
-        <SlideUp delay={0.5}>
-          <div className="mt-10 flex flex-col items-center gap-4">
-            <p className="text-sm text-text-secondary">
-              Page <span className="font-semibold text-accent">{currentPage}</span> of{" "}
-              <span className="font-semibold">{totalPages}</span>
-            </p>
-
-            <div className="flex items-center gap-1 sm:gap-2 flex-wrap justify-center">
-              <button
-                onClick={() => goToPage(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium
-                           bg-white border border-border text-text-primary
-                           hover:bg-accent/10 hover:border-accent hover:text-accent
-                           disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span className="hidden sm:inline">Prev</span>
-              </button>
-
-              {getPageNumbers().map((page, idx) =>
-                page === "..." ? (
-                  <span key={`dots-${idx}`} className="px-2 text-text-secondary">
-                    ...
-                  </span>
-                ) : (
-                  <button
-                    key={page}
-                    onClick={() => goToPage(page)}
-                    className={`min-w-[40px] h-10 rounded-lg text-sm font-medium transition-all ${
-                      currentPage === page
-                        ? "bg-primary text-white shadow-md"
-                        : "bg-white border border-border text-text-primary hover:bg-accent/10 hover:border-accent hover:text-accent"
-                    }`}
-                  >
-                    {page}
-                  </button>
-                )
-              )}
-
-              <button
-                onClick={() => goToPage(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium
-                           bg-white border border-border text-text-primary
-                           hover:bg-accent/10 hover:border-accent hover:text-accent
-                           disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-              >
-                <span className="hidden sm:inline">Next</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-        </SlideUp>
+      {/*   SEE MORE BUTTON */}
+      {visibleCount < products.length && (
+        <div className="mt-12 mb-8 text-center">
+          <motion.button
+            whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+            onClick={loadMore} disabled={loading}
+            className="px-16 py-3.5 bg-white border-2 border-secondary text-secondary font-bold rounded-full hover:bg-secondary hover:text-white transition-all shadow-md flex items-center justify-center gap-2 mx-auto disabled:opacity-50"
+          >
+            {loading ? 'Loading...' : `See More`}
+          </motion.button>
+        </div>
       )}
     </>
   );

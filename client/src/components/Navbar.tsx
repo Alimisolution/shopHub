@@ -1,166 +1,189 @@
-import { useState, useEffect } from 'react';
-import { Link, useLocation, useNavigate} from 'react-router-dom';
-import { ShoppingBag, Search, Menu, X, Heart } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ShoppingBag, Search, X, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-
 import { motion, AnimatePresence } from 'framer-motion';
 import CartDrawer from './CartDrawer';
 
 export default function Navbar() {
   const { totalItems } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
-    const navigate = useNavigate();
-  const location = useLocation();
+  //   Sync URL search -> input (Clear Search - wipes the box)
+  const urlSearch = searchParams.get('search') || '';
+  useEffect(() => {
+    setSearchQuery(urlSearch);
+  }, [urlSearch]);
 
-  // Smart search handler
-  const handleSearchClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    const scrollToProducts = () => {
-      setTimeout(() => {
-        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
-      }, 300); // 300ms delay to let the page transition finish
-    };
-
-    if (location.pathname !== '/') {
-      navigate('/'); // Go to homepage first
-      scrollToProducts(); // Then scroll
-    } else {
-      scrollToProducts(); // Already on homepage, just scroll
+  // Auto-focus mobile overlay input
+  useEffect(() => {
+    if (isSearchOpen && searchInputRef.current) {
+      setTimeout(() => searchInputRef.current?.focus(), 100);
     }
+  }, [isSearchOpen]);
+
+  //   LIVE FILTER: runs on every keystroke
+  const handleSearchInput = (value: string) => {
+    setSearchQuery(value);
+    const trimmed = value.trim();
+
+    if (trimmed.length >= 2) {
+      // 2+ chars → filter live (replace: true avoids spamming history)
+      setSearchParams({ search: trimmed }, { replace: true });
+    } else if (trimmed.length === 0) {
+      // Empty → show all products
+      setSearchParams({}, { replace: true });
+    }
+    // 1 char → do nothing (wait for more input)
   };
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // Form submit (Enter key or search button)
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed.length >= 2) {
+      setSearchParams({ search: trimmed }, { replace: true });
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+    setIsSearchOpen(false);
+  };
 
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location]);
+  const trendingSearches = ['Mascara', 'Lipstick', 'Sofa', 'Beauty', 'Fragrances', 'Furniture', 'Groceries'];
 
-  const navLinks = [
-    { name: 'Shop', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Contact', path: '/contact' },
-  ];
+  const MarqueeBlock = () => (
+    <div className="flex items-center gap-10 pr-10 whitespace-nowrap text-sm font-bold">
+      <span>✨ Free shipping on orders over $50</span>
+      <span className="text-[#FFB600]">•</span>
+      <span className="text-[#FFB600]">🔥 MEGA DEALS LIVE NOW</span>
+      <span className="text-[#FFB600]">•</span>
+      <span>🚚 Fast Delivery Nationwide</span>
+      <span className="text-[#FFB600]">•</span>
+      <span>💳 Secure Payment Guaranteed</span>
+      <span className="text-[#FFB600]">•</span>
+      <span>🎁 New Collection 2026 is Live</span>
+    </div>
+  );
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.5 }}
-        className={`sticky top-0 z-40 transition-all duration-300 ${
-          isScrolled 
-            ? 'bg-white/95 backdrop-blur-md shadow-sm border-b border-border' 
-            : 'bg-transparent'
-        }`}
-      >
-        {/* Top announcement bar */}
-        <div className="bg-primary text-white text-xs text-center py-2 tracking-wide">
-          <span className="hidden sm:inline">✨</span> Free shipping on orders over $50 • <span className="text-accent font-semibold">Shop Now</span>
+      {/* ANNOUNCEMENT BAR */}
+      <div className="w-full bg-[#060735] text-white overflow-hidden border-b border-white/10 py-6">
+        <div className="announcement-track py-2.5 text-sm font-bold">
+          <MarqueeBlock />
         </div>
+      </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 sm:h-20">
-            {/* Mobile menu button */}
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-text-primary hover:text-accent transition-colors"
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+      {/*  MAIN NAVBAR */}
+      <header className="sticky top-0 z-40 bg-white shadow-sm border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2 flex-shrink-0">
+            <div className="w-8 h-8 bg-secondary rounded-full flex items-center justify-center">
+              <span className="text-primary font-bold text-lg">S</span>
+            </div>
+            <span className="text-xl font-bold text-secondary hidden sm:block">ShopHub</span>
+          </Link>
 
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2 group">
-              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center group-hover:bg-accent transition-colors">
-                <span className="text-white font-serif font-bold text-lg">S</span>
-              </div>
-              <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight">
-                Shop<span className="text-accent">Hub</span>
-              </span>
-            </Link>
-
-            {/* Desktop Navigation */}
-            <div className="hidden lg:flex items-center gap-8">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  to={link.path}
-                  className="relative text-sm font-medium text-text-primary hover:text-accent transition-colors group"
+          {/*   DESKTOP SEARCH — live filter */}
+          <div className="flex-1 max-w-2xl hidden md:block">
+            <form onSubmit={handleSearch} className="relative">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => handleSearchInput(e.target.value)}
+                placeholder="Search: mascara, lipstick, sofa, beauty, fragrances, furniture..."
+                className="w-full pl-4 pr-12 py-2.5 rounded-lg bg-gray-100 border border-transparent focus:border-primary focus:bg-white outline-none transition-all text-sm"
+              />
+              <button type="submit" className="absolute right-1 top-1 bottom-1 px-4 bg-primary rounded-md hover:bg-primary-hover transition-colors">
+                <Search className="w-4 h-4 text-secondary" />
+              </button>
+              {/*   Clear X when there's text */}
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => handleSearchInput('')}
+                  className="absolute right-12 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-700"
                 >
-                  {link.name}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all group-hover:w-full" />
-                </Link>
-              ))}
-            </div>
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </form>
+          </div>
 
-            {/* Right Actions */}
-            <div className="flex items-center gap-2 sm:gap-4">
-              
-             <button 
-                onClick={handleSearchClick}
-                className="hidden sm:flex p-2 text-text-primary hover:text-accent transition-colors"
-                aria-label="Search products"
-              >
-                <Search className="w-5 h-5" />
-              </button>
+          {/* Mobile search icon */}
+          <button onClick={() => setIsSearchOpen(true)} className="md:hidden p-2 text-secondary">
+            <Search className="w-6 h-6" />
+          </button>
 
-              <button 
-                className="hidden sm:flex p-2 text-text-primary hover:text-accent transition-colors"
-                aria-label="Wishlist"
-              >
-                <Heart className="w-5 h-5" />
-              </button>
-
-              <button
-                onClick={() => setIsCartOpen(true)}
-                className="relative p-2 text-text-primary hover:text-accent transition-colors"
-              >
-                <ShoppingBag className="w-5 h-5" />
-                {totalItems > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="absolute -top-1 -right-1 bg-accent text-primary text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center"
-                  >
-                    {totalItems}
-                  </motion.span>
-                )}
-              </button>
-            </div>
+          <div className="flex items-center gap-3">
+            <button className="hidden sm:flex items-center gap-2 text-sm font-medium text-secondary hover:text-primary">
+              <User className="w-5 h-5" /> Account
+            </button>
+            <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-secondary">
+              <ShoppingBag className="w-6 h-6" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary text-secondary text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
+                  {totalItems}
+                </span>
+              )}
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {isMobileMenuOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="lg:hidden bg-white border-t border-border overflow-hidden"
-            >
-              <div className="px-4 py-6 space-y-4">
-                {navLinks.map((link) => (
-                  <Link
-                    key={link.name}
-                    to={link.path}
-                    className="block text-lg font-medium text-text-primary hover:text-accent transition-colors py-2 border-b border-border"
+      {/*  FULL-SCREEN MOBILE SEARCH OVERLAY */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-white flex flex-col"
+          >
+            <div className="flex items-center gap-3 p-4 border-b border-border">
+              <button onClick={() => setIsSearchOpen(false)} className="p-2">
+                <X className="w-6 h-6 text-secondary" />
+              </button>
+
+              <form onSubmit={handleSearch} className="flex-1 flex items-center gap-2">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => handleSearchInput(e.target.value)}
+                  placeholder="Search: mascara, lipstick, sofa, beauty..."
+                  className="flex-1 pl-4 pr-4 py-3 rounded-full bg-gray-100 outline-none text-secondary font-medium border border-transparent focus:border-primary transition-colors"
+                />
+                <button
+                  type="submit"
+                  className="bg-[#FFB600] text-[#060735] p-3 rounded-full hover:bg-[#E5A400] transition-colors shadow-sm flex-shrink-0"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
+              </form>
+            </div>
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm font-bold text-text-secondary uppercase">Trending Searches</h3>
+                <button onClick={() => handleSearchInput('')} className="text-xs text-primary font-medium">Clear All</button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {trendingSearches.map((term) => (
+                  <button
+                    key={term}
+                    onClick={() => { handleSearchInput(term); setIsSearchOpen(false); }}
+                    className="px-4 py-2 bg-gray-100 rounded-full text-sm text-secondary hover:bg-primary/10 transition-colors"
                   >
-                    {link.name}
-                  </Link>
+                    {term}
+                  </button>
                 ))}
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.nav>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
