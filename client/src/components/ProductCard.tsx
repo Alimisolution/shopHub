@@ -10,7 +10,7 @@ interface Props {
   index?: number;
 }
 
-export default function ProductCard({ product, index = 0 }: Props) {
+export default function ProductCard({ product }: Props) {
   const { addToCart } = useCart();
   const discount = Math.floor(Math.random() * 45) + 10;
   const rating = (Math.random() * 2 + 3).toFixed(1);
