@@ -59,12 +59,12 @@ export default function HeroCarousel() {
     <section className="w-full bg-gray-100">
       <div className="max-w-[1200px] mx-auto px-3 sm:px-4 pt-3 pb-4 sm:pt-4 sm:pb-6">
         
-        {/* Premium Light Gradient Background */}
+        {/*  Lavender/Light Purple Gradient Background  */}
         <div
-          className="relative rounded-2xl shadow-lg overflow-hidden border border-gray-200/50"
+          className="relative rounded-2xl shadow-lg overflow-hidden border border-purple-100/60"
           style={{ 
             height: 'clamp(180px, 28vw, 280px)',
-            background: 'linear-gradient(135deg, #F4F6F9 0%, #FFFFFF 50%, #F8F9FA 100%)' 
+            background: 'linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 40%, #F5F3FF 100%)' 
           }}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
