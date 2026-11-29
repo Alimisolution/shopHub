@@ -20,7 +20,12 @@ export default function AnimatedCategoryPills() {
   };
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="flex flex-wrap justify-center gap-3 sm:gap-4 py-6">
+    <motion.div 
+      variants={container} 
+      initial="hidden" 
+      animate="show" 
+      className="flex flex-wrap justify-center gap-1.5 sm:gap-4 py-6"
+    >
       {categories.map((cat) => {
         const catStr = String(cat);
         const isActive = catStr === selectedCategory;
@@ -32,7 +37,7 @@ export default function AnimatedCategoryPills() {
             whileHover={{ scale: 1.05, y: -2 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setSelectedCategory(catStr)}
-            className={`relative px-6 py-2.5 rounded-full text-sm font-bold transition-colors overflow-hidden ${
+            className={`relative w-[30%] sm:w-auto px-1 py-1.5 sm:px-6 sm:py-2.5 rounded-full text-[10px] sm:text-sm font-bold transition-colors overflow-hidden ${
               isActive ? 'text-[#FFB600]' : 'text-[#060735] bg-white border border-gray-200 hover:border-[#060735]/30'
             }`}
           >
