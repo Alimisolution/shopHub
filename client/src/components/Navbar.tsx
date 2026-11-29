@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ShoppingBag, Search, X, User } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,9 +11,10 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  //   Sync URL search -> input (Clear Search - wipes the box)
+  // Sync URL search -> input (so "Clear Search" wipes the box)
   const urlSearch = searchParams.get('search') || '';
   useEffect(() => {
     setSearchQuery(urlSearch);
@@ -26,22 +27,19 @@ export default function Navbar() {
     }
   }, [isSearchOpen]);
 
-  //   LIVE FILTER: runs on every keystroke
+  // LIVE FILTER: runs on every keystroke
   const handleSearchInput = (value: string) => {
     setSearchQuery(value);
     const trimmed = value.trim();
 
     if (trimmed.length >= 2) {
-      // 2+ chars → filter live (replace: true avoids spamming history)
       setSearchParams({ search: trimmed }, { replace: true });
     } else if (trimmed.length === 0) {
-      // Empty → show all products
       setSearchParams({}, { replace: true });
     }
-    // 1 char → do nothing (wait for more input)
   };
 
-  // Form submit (Enter key or search button)
+  // Form submit (Enter key)
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
@@ -66,6 +64,7 @@ export default function Navbar() {
       <span>💳 Secure Payment Guaranteed</span>
       <span className="text-[#FFB600]">•</span>
       <span>🎁 New Collection 2026 is Live</span>
+      <span className="text-[#FFB600]">•</span>
     </div>
   );
 
@@ -75,10 +74,11 @@ export default function Navbar() {
       <div className="w-full bg-[#060735] text-white overflow-hidden border-b border-white/10 py-6">
         <div className="announcement-track py-2.5 text-sm font-bold">
           <MarqueeBlock />
+          <MarqueeBlock />
         </div>
       </div>
 
-      {/*  MAIN NAVBAR */}
+      {/* MAIN NAVBAR */}
       <header className="sticky top-0 z-40 bg-white shadow-sm border-b border-border">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
@@ -88,7 +88,7 @@ export default function Navbar() {
             <span className="text-xl font-bold text-secondary hidden sm:block">ShopHub</span>
           </Link>
 
-          {/*   DESKTOP SEARCH — live filter */}
+          {/* DESKTOP SEARCH — live filter */}
           <div className="flex-1 max-w-2xl hidden md:block">
             <form onSubmit={handleSearch} className="relative">
               <input
@@ -101,7 +101,7 @@ export default function Navbar() {
               <button type="submit" className="absolute right-1 top-1 bottom-1 px-4 bg-primary rounded-md hover:bg-primary-hover transition-colors">
                 <Search className="w-4 h-4 text-secondary" />
               </button>
-              {/*   Clear X when there's text */}
+              {/* Clear X when there's text */}
               {searchQuery && (
                 <button
                   type="button"
@@ -147,21 +147,16 @@ export default function Navbar() {
                 <X className="w-6 h-6 text-secondary" />
               </button>
 
-              <form onSubmit={handleSearch} className="flex-1 flex items-center gap-2">
+              {/*  REMOVED SEARCH BUTTON HERE — Input is now full width */}
+              <form onSubmit={handleSearch} className="flex-1">
                 <input
                   ref={searchInputRef}
                   type="text"
                   value={searchQuery}
                   onChange={(e) => handleSearchInput(e.target.value)}
                   placeholder="Search: mascara, lipstick, sofa, beauty..."
-                  className="flex-1 pl-4 pr-4 py-3 rounded-full bg-gray-100 outline-none text-secondary font-medium border border-transparent focus:border-primary transition-colors"
+                  className="w-full pl-4 pr-4 py-3 rounded-full bg-gray-100 outline-none text-secondary font-medium border border-transparent focus:border-primary transition-colors"
                 />
-                <button
-                  type="submit"
-                  className="bg-[#FFB600] text-[#060735] p-3 rounded-full hover:bg-[#E5A400] transition-colors shadow-sm flex-shrink-0"
-                >
-                  <Search className="w-5 h-5" />
-                </button>
               </form>
             </div>
             <div className="flex-1 overflow-y-auto p-6">
