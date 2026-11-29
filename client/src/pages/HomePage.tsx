@@ -83,7 +83,7 @@ export default function HomePage() {
             />
           </h2>
           <p className="text-text-secondary text-sm sm:text-base max-w-xl mx-auto">
-            Handpicked essentials across every category — designed for modern
+            Handpicked essentials across every category designed for modern
             living at unbeatable prices.
           </p>
         </div>
