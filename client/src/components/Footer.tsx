@@ -62,9 +62,8 @@ export default function Footer() {
             <h3 className="font-semibold mb-4 !text-white">Company</h3>
             <ul className="space-y-2 text-sm text-white/60">
               <li><Link to="/about" className="hover:text-accent transition-colors">About Us</Link></li>
+              <li><Link to="/product" className="hover:text-accent transition-colors">Products</Link></li>
               <li><Link to="/contact" className="hover:text-accent transition-colors">Contact</Link></li>
-              <li><Link to="/careers" className="hover:text-accent transition-colors">Careers</Link></li>
-              <li><Link to="/press" className="hover:text-accent transition-colors">Press</Link></li>
             </ul>
           </div>
 
@@ -72,8 +71,8 @@ export default function Footer() {
           <div>
             <h3 className="font-semibold mb-4 !text-white">Support</h3>
             <ul className="space-y-2 text-sm text-white/60">
-              <li><Link to="/faq" className="hover:text-accent transition-colors">FAQ</Link></li>
-              <li><Link to="/shipping" className="hover:text-accent transition-colors">Shipping & Returns</Link></li>
+              <li><Link to="/" className="hover:text-accent transition-colors">FAQ</Link></li>
+              <li><Link to="/" className="hover:text-accent transition-colors">Shipping & Returns</Link></li>
               <li><Link to="/terms" className="hover:text-accent transition-colors">Terms & Conditions</Link></li>
               <li><Link to="/privacy" className="hover:text-accent transition-colors">Privacy Policy</Link></li>
             </ul>

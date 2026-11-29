@@ -4,9 +4,9 @@ import PageTransition from "../components/PageTransition";
 import InfiniteMarquee from "../components/InfiniteMarquee";
 import ProductList from "../components/ProductList";
 import HeroCarousel from "../components/HeroCarousel";
-import CategoryPills from "../components/CategoryPills";
 import DecryptedText from "../components/DecryptedText";
 import { useProducts } from "../context/ProductContext";
+import AnimatedCategoryPills from "../components/AnimatedCategoryPills";
 
 export default function HomePage() {
   const [searchParams] = useSearchParams();
@@ -90,7 +90,7 @@ export default function HomePage() {
 
         {!searchQuery && (
           <div className="mb-8">
-            <CategoryPills />
+             <AnimatedCategoryPills />
           </div>
         )}
 
