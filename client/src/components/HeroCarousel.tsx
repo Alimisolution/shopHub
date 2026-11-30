@@ -118,7 +118,7 @@ export default function HeroCarousel() {
                       {s.headline}
                     </motion.h1>
 
-                    {/* ✅ Subheadline - StrokeText: now CONSTRAINED WIDTH + LIGHTER so it never reaches the image */}
+                    {/* Subheadline - StrokeText CONSTRAINED WIDTH + LIGHTER so it never reaches the image */}
                     <div className="hidden md:block mt-1 max-w-[440px]">
                       {isActive && (
                         <StrokeText
@@ -168,7 +168,7 @@ export default function HeroCarousel() {
                     )}
                   </div>
 
-                  {/* ✅ RIGHT: Image - now uses motion.img so the 2s delay ACTUALLY runs on mount + every re-activation */}
+                  {/* RIGHT Image with 1s delay */}
                   <div className="w-[35%] sm:w-[30%] lg:w-[28%] h-[75%] relative flex items-center justify-center flex-shrink-0">
                     <motion.img
                       key={`img-${s.id}`}
