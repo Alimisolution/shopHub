@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import StrokeText from './StrokeText';
 import DecryptedText from './DecryptedText';
@@ -59,7 +60,7 @@ export default function HeroCarousel() {
     <section className="w-full bg-gray-100">
       <div className="max-w-[1200px] mx-auto px-3 sm:px-4 pt-3 pb-4 sm:pt-4 sm:pb-6">
         
-        {/*  Lavender/Light Purple Gradient Background  */}
+        {/* Lavender/Light Purple Gradient Background */}
         <div
           className="relative rounded-2xl shadow-lg overflow-hidden border border-purple-100/60"
           style={{ 
@@ -75,78 +76,113 @@ export default function HeroCarousel() {
             onScroll={onScroll}
             className="hide-scrollbar flex overflow-x-auto snap-x snap-mandatory scroll-smooth h-full w-full"
           >
-            {slides.map((s) => (
-              <div
-                key={s.id}
-                className="snap-center flex-shrink-0 w-full h-full flex items-center px-4 sm:px-8 lg:px-12"
-              >
-                {/* LEFT: Text */}
-                <div className="flex-1 min-w-0 flex flex-col justify-center text-left relative z-10">
-                  
-                  {/* Tagline badge */}
-                  <span
-                    className="inline-block w-fit px-2.5 py-0.5 rounded-full text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wide mb-1.5 sm:mb-2"
-                    style={{ backgroundColor: s.accentColor }}
-                  >
-                    <ShinyText text={s.tagline} />
-                  </span>
+            {slides.map((s) => {
+              const isActive = s.id === slides[current].id;
 
-                  {/* Headline */}
-                  <div className="hidden md:block max-w-[320px]">
-                    <StrokeText
-                      key={`stroke-${s.id}`}
-                      text={s.headline}
-                      strokeColor={s.accentColor}
-                      fillColor="#060735"
-                      strokeWidth={1.2}
-                      drawDuration={0.8}
-                      fillDelay={0.1}
-                      trigger="mount"
-                      fillMode="wipe"
-                      wipeFrom="left"
-                      fontSize={90}
-                      fontWeight={800}
-                      letterSpacing={-2}
-                      className="font-serif w-full"
+              return (
+                <div
+                  key={s.id}
+                  className="snap-center flex-shrink-0 w-full h-full flex items-center px-4 sm:px-8 lg:px-12"
+                >
+                  {/* LEFT: Text */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-center text-left relative z-10">
+                    
+                    {/* Tagline badge */}
+                    <span
+                      className="inline-block w-fit px-2.5 py-0.5 rounded-full text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wide mb-1.5 sm:mb-2"
+                      style={{ backgroundColor: s.accentColor }}
+                    >
+                      <ShinyText key={`shiny-${s.id}-${current}`} text={s.tagline} />
+                    </span>
+
+                    {/* Headline - DecryptedText (scramble effect) */}
+                    <div className="hidden md:block max-w-[320px]">
+                      {isActive && (
+                        <DecryptedText
+                          key={`decrypt-headline-${s.id}-${current}`}
+                          text={s.headline}
+                          speed={35}
+                          maxIterations={6}
+                          className="text-[#060735] text-2xl sm:text-3xl font-extrabold font-serif"
+                        />
+                      )}
+                    </div>
+                    {/* Mobile fallback */}
+                    <motion.h1
+                      key={`mobile-h1-${s.id}-${current}`}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                      transition={{ duration: 0.5 }}
+                      className="md:hidden font-serif text-lg sm:text-xl font-extrabold text-[#060735] leading-tight"
+                    >
+                      {s.headline}
+                    </motion.h1>
+
+                    {/* ✅ Subheadline - StrokeText: now CONSTRAINED WIDTH + LIGHTER so it never reaches the image */}
+                    <div className="hidden md:block mt-1 max-w-[440px]">
+                      {isActive && (
+                        <StrokeText
+                          key={`stroke-sub-${s.id}-${current}`}
+                          text={s.subheadline}
+                          strokeColor={s.accentColor}
+                          fillColor="#4B5563"
+                          strokeWidth={0.8}
+                          drawDuration={0.9}
+                          fillDelay={0.15}
+                          trigger="mount"
+                          fillMode="wipe"
+                          wipeFrom="left"
+                          fontSize={40}
+                          fontWeight={500}
+                          letterSpacing={0}
+                          className="font-sans w-full"
+                        />
+                      )}
+                    </div>
+                    {/* Mobile fallback */}
+                    <motion.p
+                      key={`mobile-p-${s.id}-${current}`}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={isActive ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                      transition={{ duration: 0.5, delay: 0.2 }}
+                      className="md:hidden text-gray-600 text-[10px] sm:text-xs mt-1 font-medium line-clamp-2"
+                    >
+                      {s.subheadline}
+                    </motion.p>
+
+                    {/* Explore button - fades in after 2.5s */}
+                    {isActive && (
+                      <motion.div
+                        key={`btn-${s.id}-${current}`}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: 2.5 }}
+                      >
+                        <button
+                          disabled
+                          className="mt-2 sm:mt-3 w-fit inline-flex items-center gap-1 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full font-bold text-[10px] sm:text-xs text-white bg-[#060735] cursor-default"
+                        >
+                          Explore <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </motion.div>
+                    )}
+                  </div>
+
+                  {/* ✅ RIGHT: Image - now uses motion.img so the 2s delay ACTUALLY runs on mount + every re-activation */}
+                  <div className="w-[35%] sm:w-[30%] lg:w-[28%] h-[75%] relative flex items-center justify-center flex-shrink-0">
+                    <motion.img
+                      key={`img-${s.id}`}
+                      src={s.image}
+                      alt={s.headline}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: isActive ? 1 : 0, scale: isActive ? 1 : 0.9 }}
+                      transition={{ duration: 0.8, delay: 1, ease: "easeOut" }}
+                      className="w-full h-full object-cover rounded-xl shadow-sm"
                     />
                   </div>
-                  <h1 className="md:hidden font-serif text-lg sm:text-xl font-extrabold text-[#060735] leading-tight">
-                    {s.headline}
-                  </h1>
-
-                  {/* Subheadline */}
-                  <div className="hidden md:block mt-1">
-                    <DecryptedText
-                      key={`decrypt-${s.id}`}
-                      text={s.subheadline}
-                      speed={35}
-                      maxIterations={6}
-                      className="text-gray-600 text-xs sm:text-sm font-medium"
-                    />
-                  </div>
-                  <p className="md:hidden text-gray-600 text-[10px] sm:text-xs mt-1 font-medium line-clamp-2">
-                    {s.subheadline}
-                  </p>
-
-                  {/* Small unclickable button */}
-                  <button
-                    disabled
-                    className="mt-2 sm:mt-3 w-fit inline-flex items-center gap-1 px-3 py-1 sm:px-4 sm:py-1.5 rounded-full font-bold text-[10px] sm:text-xs text-white bg-[#060735] cursor-default"
-                  >
-                    Explore <ArrowRight className="w-3 h-3" />
-                  </button>
                 </div>
-
-                {/* RIGHT: Image */}
-                <div className="w-[35%] sm:w-[30%] lg:w-[28%] h-[75%] relative flex items-center justify-center flex-shrink-0">
-                  <img
-                    src={s.image}
-                    alt={s.headline}
-                    className="w-full h-full object-cover rounded-xl shadow-sm"
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Dots */}

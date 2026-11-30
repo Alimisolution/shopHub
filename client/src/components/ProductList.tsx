@@ -110,7 +110,7 @@ export default function ProductList() {
           <motion.button
             whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={loadMore} disabled={loading}
-            className="px-16 py-3.5 bg-white border-2 border-secondary text-secondary font-bold rounded-full hover:bg-secondary hover:text-white transition-all shadow-md flex items-center justify-center gap-2 mx-auto disabled:opacity-50"
+            className="sm:px-12 px-8 sm:py-3 py-2 text-sm sm:text-lg  bg-white border-2 border-secondary text-secondary font-bold rounded-full hover:bg-secondary hover:text-white transition-all shadow-md flex items-center justify-center gap-2 mx-auto disabled:opacity-50"
           >
             {loading ? 'Loading...' : `See More`}
           </motion.button>

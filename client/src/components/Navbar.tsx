@@ -56,7 +56,7 @@ export default function Navbar() {
   const trendingSearches = ['Mascara', 'Lipstick', 'Sofa', 'Beauty', 'Fragrances', 'Furniture', 'Groceries'];
 
   const MarqueeBlock = () => (
-    <div className="flex items-center gap-10 pr-10 whitespace-nowrap text-sm font-bold">
+    <div className="flex items-center gap-8 pr-10 whitespace-nowrap text-sm font-bold">
       <span>✨ Free shipping on orders over $50</span>
       <span className="text-[#FFB600]">•</span>
       <span className="text-[#FFB600]">🔥 MEGA DEALS LIVE NOW</span>
