@@ -115,7 +115,7 @@ export default function Navbar() {
             <button onClick={() => setIsSearchOpen(true)} className="p-2 text-secondary">
               <Search className="w-6 h-6" />
             </button>
-            {/* ✅ Changed from <Link to="/cart"> to <button> that opens the drawer */}
+        
             <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-secondary">
               <ShoppingBag className="w-6 h-6" />
               {totalItems > 0 && (
