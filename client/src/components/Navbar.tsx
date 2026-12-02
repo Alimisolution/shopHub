@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
-import { ShoppingBag, Search, X, User, Home, Clock, Package } from 'lucide-react';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
+import { ShoppingBag, Search, X, Home, Clock, Package } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import CartDrawer from './CartDrawer';
