@@ -12,7 +12,7 @@ export default function InitialLoader() {
       const timer = setTimeout(() => {
         setIsLoading(false);
         sessionStorage.setItem('shophub_initial_load', 'true');
-      }, 2500); 
+      }, 3500); 
 
       return () => clearTimeout(timer);
     } else {
