@@ -14,10 +14,17 @@ import PrivacyPage from './pages/PrivacyPage';
 import ContactPage from './pages/ContactPage';
 import { ToastProvider } from './context/ToastContext';
 import ScrollToTop from './components/ScrollToTop';
+import ProductsPage from './pages/ProductsPage';
+import HistoryPage from './pages/HistoryPage';
+import { AnimatePresence } from 'framer-motion';
+import InitialLoader from './components/InitialLoader';
 
 export default function App() {
   return (
     <BrowserRouter>
+     <AnimatePresence mode="wait">
+        <InitialLoader />
+      </AnimatePresence>
       <CartProvider>
         <ProductProvider>
            <ToastProvider>
@@ -28,8 +35,10 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/product/:id" element={<ProductDetailPage />} />
+                <Route path="/products" element={<ProductsPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/history" element={<HistoryPage />} />
                 <Route path="/checkout/success" element={<SuccessPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/terms" element={<TermsPage />} />

@@ -39,7 +39,7 @@ export default function Cart() {
             </p>
 
             <Link
-              to="/"
+              to="/products"
               className="inline-flex items-center gap-2 text-primary font-bold hover:text-primary-hover transition-colors group"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ShoppingBag, Search, X, User } from 'lucide-react';
+import { Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { ShoppingBag, Search, X, User, Home, Clock, Package } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import CartDrawer from './CartDrawer';
@@ -11,13 +11,12 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  //   Sync URL search -> input (Clear Search - wipes the box)
+  // Sync URL search -> input
   const urlSearch = searchParams.get('search') || '';
-  useEffect(() => {
-    setSearchQuery(urlSearch);
-  }, [urlSearch]);
+  useEffect(() => { setSearchQuery(urlSearch); }, [urlSearch]);
 
   // Auto-focus mobile overlay input
   useEffect(() => {
@@ -26,22 +25,17 @@ export default function Navbar() {
     }
   }, [isSearchOpen]);
 
-  //   LIVE FILTER: runs on every keystroke
+  // LIVE FILTER
   const handleSearchInput = (value: string) => {
     setSearchQuery(value);
     const trimmed = value.trim();
-
     if (trimmed.length >= 2) {
-      // 2+ chars → filter live (replace: true avoids spamming history)
       setSearchParams({ search: trimmed }, { replace: true });
     } else if (trimmed.length === 0) {
-      // Empty → show all products
       setSearchParams({}, { replace: true });
     }
-    // 1 char → do nothing (wait for more input)
   };
 
-  // Form submit (Enter key or search button)
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
@@ -56,8 +50,8 @@ export default function Navbar() {
   const trendingSearches = ['Mascara', 'Lipstick', 'Sofa', 'Beauty', 'Fragrances', 'Furniture', 'Groceries'];
 
   const MarqueeBlock = () => (
-    <div className="flex items-center gap-8 pr-10 whitespace-nowrap text-sm font-bold">
-      <span>✨ Free shipping on orders over $50</span>
+    <div className="flex items-center gap-10 pr-10 whitespace-nowrap text-sm font-bold">
+      <span>✨ Free shipping on orders over ₦75,000</span>
       <span className="text-[#FFB600]">•</span>
       <span className="text-[#FFB600]">🔥 MEGA DEALS LIVE NOW</span>
       <span className="text-[#FFB600]">•</span>
@@ -69,16 +63,19 @@ export default function Navbar() {
     </div>
   );
 
+  //  Active-state helper for bottom nav
+  const isActive = (path: string) => location.pathname === path;
+
   return (
     <>
       {/* ANNOUNCEMENT BAR */}
-      <div className="w-full bg-[#060735] text-white overflow-hidden border-b border-white/10 py-6">
+      <div className="w-full bg-[#060735] text-white overflow-hidden border-b border-white/10 sm:py-1 ">
         <div className="announcement-track py-2.5 text-sm font-bold">
           <MarqueeBlock />
         </div>
       </div>
 
-      {/*  MAIN NAVBAR */}
+      {/* MAIN NAVBAR */}
       <header className="sticky top-0 z-40 bg-white shadow-sm border-b border-border">
         <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2 flex-shrink-0">
@@ -88,7 +85,7 @@ export default function Navbar() {
             <span className="text-xl font-bold text-secondary hidden sm:block">ShopHub</span>
           </Link>
 
-          {/*   DESKTOP SEARCH — live filter */}
+          {/* DESKTOP SEARCH */}
           <div className="flex-1 max-w-2xl hidden md:block">
             <form onSubmit={handleSearch} className="relative">
               <input
@@ -101,7 +98,6 @@ export default function Navbar() {
               <button type="submit" className="absolute right-1 top-1 bottom-1 px-4 bg-primary rounded-md hover:bg-primary-hover transition-colors">
                 <Search className="w-4 h-4 text-secondary" />
               </button>
-              {/*   Clear X when there's text */}
               {searchQuery && (
                 <button
                   type="button"
@@ -114,15 +110,26 @@ export default function Navbar() {
             </form>
           </div>
 
-          {/* Mobile search icon */}
-          <button onClick={() => setIsSearchOpen(true)} className="md:hidden p-2 text-secondary">
-            <Search className="w-6 h-6" />
-          </button>
-
-          <div className="flex items-center gap-3">
-            <button className="hidden sm:flex items-center gap-2 text-sm font-medium text-secondary hover:text-primary">
-              <User className="w-5 h-5" /> Account
+          {/* Mobile: Search + Cart icons at TOP */}
+          <div className="md:hidden flex items-center gap-1">
+            <button onClick={() => setIsSearchOpen(true)} className="p-2 text-secondary">
+              <Search className="w-6 h-6" />
             </button>
+            <Link to="/cart" className="relative p-2 text-secondary">
+              <ShoppingBag className="w-6 h-6" />
+              {totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 bg-primary text-secondary text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
+                  {totalItems}
+                </span>
+              )}
+            </Link>
+          </div>
+
+          {/* Desktop: History + Cart */}
+          <div className="hidden md:flex items-center gap-3">
+            <Link to="/history" className="flex items-center gap-2 text-sm font-medium text-secondary hover:text-primary transition-colors">
+              <Clock className="w-5 h-5" /> History
+            </Link>
             <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-secondary">
               <ShoppingBag className="w-6 h-6" />
               {totalItems > 0 && (
@@ -135,6 +142,49 @@ export default function Navbar() {
         </div>
       </header>
 
+      {/* STICKY BOTTOM APP MENU (mobile only) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-3 h-16">
+          {/* Home */}
+          <Link
+            to="/"
+            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+              isActive('/') ? 'text-[#FFB600]' : 'text-gray-500'
+            }`}
+          >
+            <Home className={`w-6 h-6 ${isActive('/') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[10px] font-semibold">Home</span>
+          </Link>
+
+          {/* History */}
+          <Link
+            to="/history"
+            className={`flex flex-col items-center justify-center gap-1 transition-colors ${
+              isActive('/history') ? 'text-[#FFB600]' : 'text-gray-500'
+            }`}
+          >
+            <Clock className={`w-6 h-6 ${isActive('/history') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[10px] font-semibold">History</span>
+          </Link>
+
+          {/* Cart (navigates to /cart page) */}
+          <Link
+            to="/cart"
+            className={`relative flex flex-col items-center justify-center gap-1 transition-colors ${
+              isActive('/cart') ? 'text-[#FFB600]' : 'text-gray-500'
+            }`}
+          >
+            <Package className={`w-6 h-6 ${isActive('/cart') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[10px] font-semibold">Cart</span>
+            {totalItems > 0 && (
+              <span className="absolute top-1.5 right-[calc(50%-22px)] bg-[#FFB600] text-[#060735] text-[9px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center border-2 border-white">
+                {totalItems}
+              </span>
+            )}
+          </Link>
+        </div>
+      </nav>
+
       {/*  FULL-SCREEN MOBILE SEARCH OVERLAY */}
       <AnimatePresence>
         {isSearchOpen && (
@@ -146,8 +196,6 @@ export default function Navbar() {
               <button onClick={() => setIsSearchOpen(false)} className="p-2">
                 <X className="w-6 h-6 text-secondary" />
               </button>
-
-              {/* ✅ REMOVED THE YELLOW SEARCH BUTTON HERE */}
               <form onSubmit={handleSearch} className="flex-1">
                 <input
                   ref={searchInputRef}
@@ -159,7 +207,7 @@ export default function Navbar() {
                 />
               </form>
             </div>
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto p-6 pb-24">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-bold text-text-secondary uppercase">Trending Searches</h3>
                 <button onClick={() => handleSearchInput('')} className="text-xs text-primary font-medium">Clear All</button>

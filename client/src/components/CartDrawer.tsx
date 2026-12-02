@@ -1,7 +1,8 @@
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { X, Minus, Plus, ShoppingBag, Trash2, ArrowRight, Sparkles } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { formatPrice } from '../utils/formatPrice';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -29,29 +30,21 @@ const itemVariants = {
 export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
   const { cart, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
   const navigate = useNavigate();
-  const location = useLocation();
+
+
+
+  const freeShippingThreshold = 75000; 
 
   const handleCheckout = () => {
     onClose();
     navigate('/checkout');
   };
 
+
   const handleBrowseProducts = () => {
-    onClose();
-
-    const scrollToProducts = () => {
-      setTimeout(() => {
-        document.getElementById('products')?.scrollIntoView({ behavior: 'smooth' });
-      }, 300);
-    };
-
-    if (location.pathname !== '/') {
-      navigate('/');
-      scrollToProducts();
-    } else {
-      scrollToProducts();
-    }
-  };
+  onClose();
+  navigate("/products");
+};
 
   return (
     <AnimatePresence>
@@ -178,7 +171,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                             {/* Price + Remove */}
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-sm text-primary">
-                                ${(item.price * item.quantity).toFixed(2)}
+                                {formatPrice(item.price * item.quantity)} 
                               </span>
                               <button
                                 onClick={() => removeFromCart(item.id)}
@@ -204,16 +197,16 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600 text-sm">Subtotal</span>
                   <span className="font-serif text-2xl font-bold text-primary">
-                    ${totalPrice.toFixed(2)}
+                    {formatPrice(totalPrice)} 
                   </span>
                 </div>
 
                 {/* Free shipping hint */}
-                {totalPrice < 50 ? (
+                {totalPrice < freeShippingThreshold ? (
                   <div className="bg-primary/10 border border-primary/30 rounded-xl p-3 text-xs text-primary flex items-start gap-2">
                     <Sparkles className="w-4 h-4 flex-shrink-0 mt-0.5" />
                     <span>
-                      Add <strong>${(50 - totalPrice).toFixed(2)}</strong> more to unlock free shipping!
+                      Add <strong>{formatPrice(freeShippingThreshold - totalPrice)}</strong> more to unlock free shipping!
                     </span>
                   </div>
                 ) : (

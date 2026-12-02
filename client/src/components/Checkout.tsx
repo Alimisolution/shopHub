@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShoppingBag, AlertCircle, Lock, CreditCard } from "lucide-react";
 import SpotlightInput from "../components/SpotlightInput";
+import { formatPrice } from "../utils/formatPrice";
 
 interface PaystackConfig {
   reference: string;
@@ -46,8 +47,7 @@ export default function Checkout() {
   const generateReference = () =>
     `shop_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
 
-  const exchangeRate = 1500;
-  const amountInNaira = Math.round(totalPrice * exchangeRate);
+  const amountInNaira = Math.round(totalPrice * 100);
   const amountInKobo = amountInNaira * 100;
 
   const config: PaystackConfig = {
@@ -271,16 +271,16 @@ export default function Checkout() {
                     {item.title} × {item.quantity}
                   </span>
                   <span className="font-semibold text-primary whitespace-nowrap">
-                    ${(item.price * item.quantity).toFixed(2)}
+                    {formatPrice(item.price * item.quantity)}
                   </span>
                 </div>
               ))}
             </div>
 
             <div className="border-t border-gray-200 pt-4 flex justify-between font-bold text-lg">
-              <span className="text-secondary">Total (USD)</span>
+              <span className="text-secondary">Total</span>
               <span className="text-primary text-2xl">
-                ${totalPrice.toFixed(2)}
+                {formatPrice(totalPrice)}
               </span>
             </div>
 

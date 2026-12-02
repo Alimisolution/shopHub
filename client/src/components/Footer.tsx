@@ -62,6 +62,7 @@ export default function Footer() {
             <h3 className="font-semibold mb-4 !text-white">Company</h3>
             <ul className="space-y-2 text-sm text-white/60">
               <li><Link to="/about" className="hover:text-accent transition-colors">About Us</Link></li>
+              <li><Link to="/products" className="hover:text-accent transition-colors">Products</Link></li>
               <li><Link to="/contact" className="hover:text-accent transition-colors">Contact</Link></li>
               <li><Link to="/cart" className="hover:text-accent transition-colors">Cart</Link></li>
             </ul>
