@@ -59,7 +59,9 @@ export default function InitialLoader() {
           transition={{ delay: 0.6, duration: 0.5 }}
           className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-2"
         >
-          Shop<span className="text-[#FFB600]">Hub</span>
+          {/* ✅ Explicitly white "Shop" + Gold "Hub" */}
+          <span className="text-white">Shop</span>
+          <span className="text-[#FFB600]">Hub</span>
         </motion.h1>
         
         <motion.p
