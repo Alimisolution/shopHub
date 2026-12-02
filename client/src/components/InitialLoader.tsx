@@ -6,19 +6,16 @@ export default function InitialLoader() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check if we've already shown the loader in this browser session
     const hasVisited = sessionStorage.getItem('shophub_initial_load');
     
     if (!hasVisited) {
-      // Show loader for 3.5 seconds
       const timer = setTimeout(() => {
         setIsLoading(false);
         sessionStorage.setItem('shophub_initial_load', 'true');
-      }, 3500); 
+      }, 2500); 
 
       return () => clearTimeout(timer);
     } else {
-      // Skip loader if already visited in this session
       setIsLoading(false);
     }
   }, []);
@@ -59,7 +56,6 @@ export default function InitialLoader() {
           transition={{ delay: 0.6, duration: 0.5 }}
           className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-2"
         >
-          {/* ✅ Explicitly white "Shop" + Gold "Hub" */}
           <span className="text-white">Shop</span>
           <span className="text-[#FFB600]">Hub</span>
         </motion.h1>
@@ -68,18 +64,28 @@ export default function InitialLoader() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.9, duration: 0.5 }}
-          className="text-white/60 text-sm font-medium tracking-widest uppercase"
+          className="text-white/60 text-sm font-medium tracking-widest uppercase pt-2"
         >
           Premium Shopping Experience
         </motion.p>
 
-        {/* Sleek Progress Bar */}
-        <div className="mt-12 w-48 h-1 bg-white/10 rounded-full overflow-hidden">
+        {/* Circular Spinning Loader */}
+        <div className="mt-12 relative w-12 h-12">
+          {/* Outer ring (faint track) */}
+          <div className="absolute inset-0 rounded-full border-2 border-white/10" />
+          
+          {/* Spinning gold arc */}
           <motion.div
-            initial={{ width: "0%" }}
-            animate={{ width: "100%" }}
-            transition={{ duration: 3.2, ease: "easeInOut", delay: 0.3 }}
-            className="h-full bg-[#FFB600] rounded-full"
+            className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#FFB600]"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          />
+          
+          {/* Inner subtle pulse */}
+          <motion.div
+            className="absolute inset-2 rounded-full bg-[#FFB600]/10"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.5, 1, 0.5] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
           />
         </div>
       </div>
