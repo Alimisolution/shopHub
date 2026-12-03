@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { CheckCircle, Home, AlertCircle, Loader } from 'lucide-react';
+import { CheckCircle, Home, Loader } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+
+//  Only accept references that match the format Checkout generates: shop_<timestamp>_<random>
+const REFERENCE_REGEX = /^shop_\d+_[a-z0-9]+$/i;
 
 export default function SuccessPage() {
   const location = useLocation();
@@ -10,19 +13,31 @@ export default function SuccessPage() {
   const [searchParams] = useSearchParams();
   const { clearCart } = useCart();
 
-  
   const reference = location.state?.reference || searchParams.get('reference');
 
-  const [status, setStatus] = useState<'loading' | 'success' | 'unverified'>('loading');
+  const [status, setStatus] = useState<'loading' | 'success' | 'redirecting'>('loading');
   const [details, setDetails] = useState<any>(null);
 
+  //  Helper: bounce anyone who didn't go through the real flow
+  const kickHome = () => {
+    setStatus('redirecting');
+    navigate('/', { replace: true });
+  };
+
   useEffect(() => {
+    // No reference at all → not a real success → redirect
     if (!reference) {
-      setStatus('unverified');
+      kickHome();
       return;
     }
 
-    // If we already have verified state from checkout, show success instantly
+    //
+    if (!REFERENCE_REGEX.test(reference)) {
+      kickHome();
+      return;
+    }
+
+ 
     if (location.state?.verified) {
       setStatus('success');
       setDetails({
@@ -33,7 +48,7 @@ export default function SuccessPage() {
       return;
     }
 
-    // Otherwise, re-verify with our backend (survives page refresh & direct URL access)
+    // 4. Otherwise re-verify with the backend (survives refresh & direct URL)
     const verify = async () => {
       try {
         const res = await fetch(`/api/payment/verify/${reference}`);
@@ -47,43 +62,24 @@ export default function SuccessPage() {
             email: data.data?.customer?.email,
           });
         } else {
-          setStatus('unverified');
+          // Not actually paid → redirect home instead of showing a card
+          kickHome();
         }
       } catch (err) {
         console.error('Verification failed:', err);
-        setStatus('unverified');
+        kickHome();
       }
     };
 
     verify();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reference]);
 
-  // ---------- LOADING ----------
-  if (status === 'loading') {
+  // ---------- LOADING / REDIRECTING (render nothing, no shell) ----------
+  if (status === 'loading' || status === 'redirecting') {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <Loader className="w-10 h-10 text-amber-500 animate-spin" />
-      </div>
-    );
-  }
-
-  // ---------- UNVERIFIED ----------
-  if (status === 'unverified') {
-    return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <div className="bg-white p-8 rounded-2xl shadow-lg text-center max-w-md w-full border border-red-100">
-          <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-red-600 mb-2">Unverified Payment</h1>
-          <p className="text-gray-600 mb-6">
-            This payment could not be verified with Paystack. Please go back and complete checkout properly.
-          </p>
-          <button
-            onClick={() => navigate('/')}
-            className="w-full bg-black text-white py-3 rounded-xl font-semibold hover:bg-gray-800 transition-all flex items-center justify-center gap-2"
-          >
-            <Home className="w-4 h-4" /> Go Home
-          </button>
-        </div>
+        <Loader className="w-10 h-10 text-[#FFB600] animate-spin" />
       </div>
     );
   }
@@ -128,7 +124,7 @@ export default function SuccessPage() {
 
         <button
           onClick={() => navigate('/')}
-          className="w-full bg-black text-white py-3 rounded-xl font-semibold hover:bg-gray-800 transition-all flex items-center justify-center gap-2"
+          className="w-full bg-[#060735] text-white py-3 rounded-xl font-semibold hover:bg-[#060735]/90 transition-all flex items-center justify-center gap-2"
         >
           <Home className="w-4 h-4" /> Continue Shopping
         </button>

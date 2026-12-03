@@ -115,15 +115,6 @@ export default function Navbar() {
             <button onClick={() => setIsSearchOpen(true)} className="p-2 text-secondary">
               <Search className="w-6 h-6" />
             </button>
-        
-            <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-secondary">
-              <ShoppingBag className="w-6 h-6" />
-              {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-secondary text-[10px] font-bold rounded-full w-5 h-5 flex items-center justify-center border-2 border-white">
-                  {totalItems}
-                </span>
-              )}
-            </button>
           </div>
 
           {/* Desktop: History + Cart */}
