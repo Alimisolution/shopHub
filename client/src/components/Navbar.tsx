@@ -1,12 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams, useLocation } from 'react-router-dom';
-import { ShoppingBag, Search, X, Home, Clock, Package } from 'lucide-react';
+import { ShoppingBag, Search, X, Home, Clock, Package, Bell } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import CartDrawer from './CartDrawer';
 
 export default function Navbar() {
-  const { totalItems } = useCart();
+  const { totalItems, unreadCount } = useCart();
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -14,18 +14,15 @@ export default function Navbar() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Sync URL search -> input
   const urlSearch = searchParams.get('search') || '';
   useEffect(() => { setSearchQuery(urlSearch); }, [urlSearch]);
 
-  // Auto-focus mobile overlay input
   useEffect(() => {
     if (isSearchOpen && searchInputRef.current) {
       setTimeout(() => searchInputRef.current?.focus(), 100);
     }
   }, [isSearchOpen]);
 
-  // LIVE FILTER
   const handleSearchInput = (value: string) => {
     setSearchQuery(value);
     const trimmed = value.trim();
@@ -63,13 +60,12 @@ export default function Navbar() {
     </div>
   );
 
-  //  Active-state helper for bottom nav
   const isActive = (path: string) => location.pathname === path;
 
   return (
     <>
       {/* ANNOUNCEMENT BAR */}
-      <div className="w-full bg-[#060735] text-white overflow-hidden border-b border-white/10 sm:py-1 ">
+      <div className="w-full bg-[#060735] text-white overflow-hidden border-b border-white/10 sm:py-1">
         <div className="announcement-track py-2.5 text-sm font-bold">
           <MarqueeBlock />
         </div>
@@ -110,18 +106,33 @@ export default function Navbar() {
             </form>
           </div>
 
-          {/* Mobile: Search + Cart icons at TOP */}
+          {/* Mobile: Search at TOP */}
           <div className="md:hidden flex items-center gap-1">
             <button onClick={() => setIsSearchOpen(true)} className="p-2 text-secondary">
               <Search className="w-6 h-6" />
             </button>
           </div>
 
-          {/* Desktop: History + Cart */}
-          <div className="hidden md:flex items-center gap-3">
-            <Link to="/history" className="flex items-center gap-2 text-sm font-medium text-secondary hover:text-primary transition-colors">
+          {/* Desktop: History + Notifications + Cart */}
+          <div className="hidden md:flex items-center gap-2">
+            <Link to="/history" className="flex items-center gap-2 text-sm font-medium text-secondary hover:text-primary transition-colors px-2 py-1.5">
               <Clock className="w-5 h-5" /> History
             </Link>
+
+            {/*  Notifications*/}
+            <Link
+              to="/notifications"
+              className="relative flex items-center gap-2 text-sm font-medium text-secondary hover:text-primary transition-colors px-2 py-1.5"
+            >
+              <Bell className="w-5 h-5" />
+              Notifications
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-1 bg-[#FFB600] text-[#060735] text-[9px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center border-2 border-white">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
+            </Link>
+
             <button onClick={() => setIsCartOpen(true)} className="relative p-2 text-secondary">
               <ShoppingBag className="w-6 h-6" />
               {totalItems > 0 && (
@@ -134,50 +145,63 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* STICKY BOTTOM APP MENU (mobile only) */}
+      {/* STICKY BOTTOM APP MENU (mobile only) — 4 items */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-3 h-16">
-          {/* Home */}
+        <div className="grid grid-cols-4 h-16">
           <Link
             to="/"
             className={`flex flex-col items-center justify-center gap-1 transition-colors ${
               isActive('/') ? 'text-[#FFB600]' : 'text-gray-500'
             }`}
           >
-            <Home className={`w-6 h-6 ${isActive('/') ? 'fill-[#FFB600]' : ''}`} />
-            <span className="text-[10px] font-semibold">Home</span>
+            <Home className={`w-5 h-5 ${isActive('/') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[9px] font-semibold">Home</span>
           </Link>
 
-          {/* History */}
+          {/* Notifications */}
+          <Link
+            to="/notifications"
+            className={`relative flex flex-col items-center justify-center gap-1 transition-colors ${
+              isActive('/notifications') ? 'text-[#FFB600]' : 'text-gray-500'
+            }`}
+          >
+            <Bell className={`w-5 h-5 ${isActive('/notifications') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[9px] font-semibold">Alerts</span>
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-[calc(50%-18px)] bg-[#FFB600] text-[#060735] text-[8px] font-bold rounded-full min-w-[16px] h-[16px] px-0.5 flex items-center justify-center border-2 border-white">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </Link>
+
           <Link
             to="/history"
             className={`flex flex-col items-center justify-center gap-1 transition-colors ${
               isActive('/history') ? 'text-[#FFB600]' : 'text-gray-500'
             }`}
           >
-            <Clock className={`w-6 h-6 ${isActive('/history') ? 'fill-[#FFB600]' : ''}`} />
-            <span className="text-[10px] font-semibold">History</span>
+            <Clock className={`w-5 h-5 ${isActive('/history') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[9px] font-semibold">History</span>
           </Link>
 
-          {/* Cart (navigates to /cart page) */}
           <Link
             to="/cart"
             className={`relative flex flex-col items-center justify-center gap-1 transition-colors ${
               isActive('/cart') ? 'text-[#FFB600]' : 'text-gray-500'
             }`}
           >
-            <Package className={`w-6 h-6 ${isActive('/cart') ? 'fill-[#FFB600]' : ''}`} />
-            <span className="text-[10px] font-semibold">Cart</span>
+            <Package className={`w-5 h-5 ${isActive('/cart') ? 'fill-[#FFB600]' : ''}`} />
+            <span className="text-[9px] font-semibold">Cart</span>
             {totalItems > 0 && (
-              <span className="absolute top-1.5 right-[calc(50%-22px)] bg-[#FFB600] text-[#060735] text-[9px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center border-2 border-white">
-                {totalItems}
+              <span className="absolute top-1 right-[calc(50%-18px)] bg-[#FFB600] text-[#060735] text-[8px] font-bold rounded-full min-w-[16px] h-[16px] px-0.5 flex items-center justify-center border-2 border-white">
+                {totalItems > 9 ? '9+' : totalItems}
               </span>
             )}
           </Link>
         </div>
       </nav>
 
-      {/*  FULL-SCREEN MOBILE SEARCH OVERLAY */}
+      {/* FULL-SCREEN MOBILE SEARCH OVERLAY */}
       <AnimatePresence>
         {isSearchOpen && (
           <motion.div
